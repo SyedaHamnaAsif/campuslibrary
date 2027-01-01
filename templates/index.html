@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --surface-soft: #f8faf9;
+      --ink: #18322c;
+      --muted: #6f817c;
+      --line: #e3ebe8;
+      --brand: #17705d;
+      --brand-dark: #115747;
+      --brand-soft: #e8f4f0;
+      --gold: #dba83a;
+      --gold-soft: #fff7df;
+      --danger: #bd4b4b;
+      --danger-soft: #fff0f0;
+      --shadow: 0 10px 30px rgba(27, 67, 57, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Inter, "Segoe UI", Arial, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    a { color: inherit; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      width: 236px;
+      padding: 28px 18px 20px;
+      background: #123f35;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 10px 26px;
+      border-bottom: 1px solid rgba(255,255,255,.11);
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #fff;
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font: 800 20px Georgia, serif;
+    }
+    .brand-name {
+      font: 700 18px Georgia, serif;
+      letter-spacing: -.2px;
+    }
+    .nav { display: grid; gap: 6px; margin-top: 22px; }
+    .nav a {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: #d9e9e4;
+      text-decoration: none;
+      transition: .18s ease;
+    }
+    .nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .nav .active { background: #fff; color: var(--brand-dark); font-weight: 700; }
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 17px;
+      opacity: .95;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px 4px;
+      color: #adc8c0;
+      font-size: 12px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      margin-left: 236px;
+      padding: 0 34px 42px;
+    }
+    .topbar {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar h1 {
+      margin: 0;
+      font: 700 25px Georgia, serif;
+      letter-spacing: -.3px;
+    }
+    .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+
+    main { max-width: 1180px; margin: 0 auto; }
+    .content { padding-top: 26px; }
+    .msg {
+      margin-bottom: 18px;
+      border: 1px solid #ecd99f;
+      background: var(--gold-soft);
+      color: #71551c;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 650;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      min-height: 112px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(27,67,57,.035);
+    }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .stat-value {
+      display: block;
+      margin-top: 7px;
+      font: 700 30px Georgia, serif;
+      color: var(--ink);
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      scroll-margin-top: 18px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0;
+      font: 700 18px Georgia, serif;
+      letter-spacing: -.15px;
+    }
+    .count {
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .side-stack { display: grid; gap: 18px; }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .inline-form { display: flex; flex-wrap: wrap; gap: 8px; }
+    .inline-form input, .inline-form select { flex: 1 1 150px; }
+
+    input, select {
+      width: 100%;
+      height: 42px;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 11px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #77a89a;
+      box-shadow: 0 0 0 3px rgba(23,112,93,.09);
+    }
+    input::placeholder { color: #9aa8a4; }
+
+    .btn {
+      height: 42px;
+      border: 1px solid var(--brand);
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      padding: 8px 15px;
+      cursor: pointer;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .btn-outline {
+      height: 38px;
+      background: #fff;
+      color: var(--brand);
+    }
+    .btn-outline:hover { background: var(--brand-soft); border-color: #b9d3ca; }
+    .btn-soft {
+      height: 36px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--line);
+      font-size: 13px;
+    }
+    .btn-danger { color: var(--danger); }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 13px;
+    }
+    .chips a {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+    }
+    .chips a:hover { border-color: #b9d3ca; color: var(--brand); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .book {
+      min-height: 145px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-soft);
+    }
+    .book-title {
+      min-height: 42px;
+      font: 700 15px Georgia, serif;
+      line-height: 1.35;
+    }
+    .book-author { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .category {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    .availability { color: var(--muted); font-size: 12px; }
+    .availability.unavailable { color: var(--danger); font-weight: 700; }
+    .book form { margin-top: 10px; text-align: right; }
+    .book form button {
+      border: 0;
+      background: transparent;
+      color: #9d6060;
+      cursor: pointer;
+      padding: 2px 0;
+      font-size: 12px;
+    }
+
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: .55px;
+    }
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #edf2f0;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    td form { display: inline-block; }
+    .late { color: var(--danger); font-weight: 700; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 28px 10px; }
+    .table-actions { white-space: nowrap; }
+
+    .popular-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 9px 0 5px; font-size: 13px; }
+    .popular-row small { color: var(--muted); }
+    .bar-track { height: 6px; border-radius: 999px; background: #edf1ef; overflow: hidden; }
+    .bar { height: 100%; border-radius: 999px; background: var(--gold); }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .fines {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      margin-top: 12px;
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .fines strong { color: var(--ink); font: 700 20px Georgia, serif; }
+
+    @media (max-width: 980px) {
+      .sidebar { width: 196px; }
+      .app-shell { margin-left: 196px; padding-inline: 22px; }
+      .dashboard-grid, .bottom-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        padding: 14px 16px 10px;
+      }
+      .brand { padding: 0 2px 12px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .sidebar-footer { display: none; }
+      .nav {
+        grid-template-columns: repeat(4, 1fr);
+        margin-top: 10px;
+      }
+      .nav a { justify-content: center; min-height: 38px; padding: 8px; }
+      .nav-icon { display: none; }
+      .app-shell { margin-left: 0; padding: 0 14px 30px; }
+      .topbar { height: 76px; }
+      .topbar h1 { font-size: 21px; }
+      .topbar p { display: none; }
+      .stats { gap: 8px; }
+      .stat { min-height: 94px; padding: 14px; }
+      .cards { grid-template-columns: 1fr; }
+      .dashboard-grid, .bottom-grid { gap: 12px; }
+      section { padding: 15px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div class="brand-name">{{title}}</div>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="active" href="#books"><span class="nav-icon">▦</span>Books</a>
+      <a href="#loans"><span class="nav-icon">↗</span>Loans</a>
+      <a href="#members"><span class="nav-icon">◯</span>Members</a>
+      <a href="/export.csv"><span class="nav-icon">⇩</span>Export CSV</a>
+    </nav>
+    <div class="sidebar-footer">Campus Library System</div>
+  </aside>
+
+  <div class="app-shell">
+    <main>
+      <header class="topbar">
+        <div>
+          <h1>Library dashboard</h1>
+          <p>Manage books, members, and borrowing</p>
+        </div>
+        <a class="btn btn-outline" href="/export.csv">Export loans</a>
+      </header>
+
+      <div class="content">
+        {% if request.args.msg %}
+        <div class="msg" role="status">{{request.args.msg}}</div>
+        {% endif %}
+
+        <div class="stats">
+          {% for label,value in stats %}
+          <div class="stat">
+            <span class="stat-label">{{label}}</span>
+            <strong class="stat-value">{{value}}</strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="dashboard-grid">
+          <section id="books">
+            <div class="section-head">
+              <h2>Book collection</h2>
+              <span class="count">{{books|length}} shown</span>
+            </div>
+
+            <form class="search-row" method="get" action="/">
+              <input name="q" value="{{term}}" placeholder="Search title, author or category" aria-label="Search books">
+              <button class="btn" type="submit">Search</button>
+            </form>
+
+            <div class="chips">
+              <a href="/#books">All</a>
+              {% for c in categories %}
+              <a href="/?q={{c|urlencode}}#books">{{c}}</a>
+              {% endfor %}
+            </div>
+
+            <div class="cards">
+              {% for b in books %}
+              <article class="book">
+                <div class="book-title">{{b.title}}</div>
+                <div class="book-author">by {{b.author}}</div>
+                <div class="book-meta">
+                  <span class="category">{{b.category}}</span>
+                  <span class="availability {{'unavailable' if not b.free}}">
+                    {{b.free}} of {{b.copies}} available
+                  </span>
+                </div>
+                <form method="post" action="/books/{{b.id}}/delete">
+                  <button type="submit">Delete book</button>
+                </form>
+              </article>
+              {% else %}
+              <p>No books found.</p>
+              {% endfor %}
+            </div>
+          </section>
+
+          <div class="side-stack">
+            <section>
+              <div class="section-head"><h2>Add a book</h2></div>
+              <form class="form-grid" method="post" action="/books">
+                <input class="wide" name="title" placeholder="Book title" required>
+                <input name="author" placeholder="Author" required>
+                <input name="category" placeholder="Category" required>
+                <input class="wide" name="copies" type="number" min="1" placeholder="Number of copies" required>
+                <button class="btn wide" type="submit">Add book</button>
+              </form>
+            </section>
+
+            <section>
+              <div class="section-head"><h2>Most borrowed</h2></div>
+              {% for p in popular %}
+              <div class="popular-row">
+                <span>{{p.title}}</span>
+                <small>{{p.n}} loans</small>
+              </div>
+              <div class="bar-track">
+                <div class="bar" style="width:{{100*p.n//popular[0].n}}%"></div>
+              </div>
+              {% else %}
+              <p>No loans yet.</p>
+              {% endfor %}
+            </section>
+          </div>
+        </div>
+
+        <div class="bottom-grid">
+          <section id="loans">
+            <div class="section-head">
+              <h2>Active loans</h2>
+              <span class="count">{{loans|length}} open</span>
+            </div>
+
+            <form class="inline-form" method="post" action="/loans" style="margin-bottom:14px">
+              <select name="book_id" aria-label="Book" required>
+                {% for b in all_books if b.free %}
+                <option value="{{b.id}}">{{b.title}}</option>
+                {% endfor %}
+              </select>
+              <select name="member_id" aria-label="Member" required>
+                {% for m in members %}
+                <option value="{{m.id}}">{{m.name}} ({{m.roll}})</option>
+                {% endfor %}
+              </select>
+              <select name="days" aria-label="Loan period">
+                <option value="14">14 days</option>
+                <option value="7">7 days</option>
+                <option value="30">30 days</option>
+              </select>
+              <button class="btn" type="submit">Issue book</button>
+            </form>
+
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr><th>Book</th><th>Member</th><th>Due date</th><th>Fine</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {% for l in loans %}
+                  <tr>
+                    <td><strong>{{l.title}}</strong></td>
+                    <td>{{l.name}}</td>
+                    <td class="{{'late' if l.late}}">{{l.due}}</td>
+                    <td>Rs {{l.fine}}</td>
+                    <td class="table-actions">
+                      <form method="post" action="/loans/{{l.id}}/return">
+                        <button class="btn btn-soft" type="submit">Return</button>
+                      </form>
+                      <form method="post" action="/loans/{{l.id}}/renew">
+                        <button class="btn btn-soft" type="submit">Renew</button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr class="empty-row"><td colspan="5">No books on loan.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <div class="fines"><span>Outstanding fines</span><strong>Rs {{fines}}</strong></div>
+          </section>
+
+          <section id="members">
+            <div class="section-head"><h2>Members</h2></div>
+            <form class="form-grid" method="post" action="/members">
+              <input class="wide" name="name" placeholder="Full name" required>
+              <input class="wide" name="roll" placeholder="Roll number" required>
+              <button class="btn wide" type="submit">Add member</button>
+            </form>
+            <div class="scroll" style="margin-top:14px">
+              <table>
+                <thead><tr><th>Name</th><th>Roll number</th></tr></thead>
+                <tbody>
+                  {% for m in members %}
+                  <tr><td>{{m.name}}</td><td>{{m.roll}}</td></tr>
+                  {% else %}
+                  <tr class="empty-row"><td colspan="2">No members yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
