@@ -118,6 +118,13 @@ def create_app(db_path=None):
         return Response(out.getvalue(), mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=loans.csv"})
 
+    @app.post("/members/<int:mid>/delete")
+    def delete_member(mid):
+        if q("SELECT 1 FROM loans WHERE member_id=? AND returned IS NULL", (mid,)):
+            abort(409, "Return this member's books first")
+        q("DELETE FROM members WHERE id=?", (mid,))
+        return redirect("/#members")
+
     @app.get("/health")
     def health():
         return {"status": "ok", "version": os.getenv("APP_VERSION", "dev")}

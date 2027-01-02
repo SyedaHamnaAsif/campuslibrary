@@ -566,7 +566,7 @@
                 <thead><tr><th>Name</th><th>Roll number</th></tr></thead>
                 <tbody>
                   {% for m in members %}
-                  <tr><td>{{m.name}}</td><td>{{m.roll}}</td></tr>
+                  <tr><td>{{m.name}}</td><td>{{m.roll}} <form method="post" action="/members/{{m.id}}/delete"><button>Delete</button></form></td></tr>
                   {% else %}
                   <tr class="empty-row"><td colspan="2">No members yet.</td></tr>
                   {% endfor %}
