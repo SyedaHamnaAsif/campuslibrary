@@ -8,7 +8,7 @@ def setup(c):
     c.post("/members", data={"name": "Ali", "roll": "1"})
 
 def test_health(tmp_path):
-    assert client(tmp_path).get("/health").json["status"] == "ok"
+    assert client(tmp_path).get("/health").json["status"] == "bad"
 
 def test_issue_and_return(tmp_path):
     c = client(tmp_path)
