@@ -2,9 +2,9 @@ pipeline {
   agent any
   triggers { pollSCM('H/2 * * * *') }
   environment {
-    IMAGE = 'YOUR_DOCKERHUB_USERNAME/campuslibrary'
+    IMAGE = 'syedahamnaasif/campuslibrary'
     TAG = "jenkins-${BUILD_NUMBER}"
-    APP = 'YOUR_WEBAPP_NAME'
+    APP = 'campuslibrary-hamna'
     RG = 'rg-campuslibrary'
   }
   stages {
